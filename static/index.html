@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>go-life</title>
+  <style>
+    body { margin: 0; background: #0d1117; color: #c9d1d9; font: 14px system-ui, sans-serif;
+           display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; }
+    canvas { background: #010409; border: 1px solid #30363d; image-rendering: pixelated;
+             max-width: 95vw; }
+    button { background: #238636; color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+    .stats { display: flex; gap: 20px; align-items: center; }
+  </style>
+</head>
+<body>
+  <h1>go-life</h1>
+  <div class="stats">
+    <span>Generation <b id="gen">–</b></span>
+    <span>Alive <b id="alive">–</b></span>
+    <span>Viewers <b id="viewers">–</b></span>
+    <button id="reset">Reseed</button>
+  </div>
+  <canvas id="board"></canvas>
+  <small>Everyone watching sees the same world — open a second tab.</small>
+
+  <script>
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const SCALE = 10;
+
+    new EventSource("/events").onmessage = (e) => {
+      const f = JSON.parse(e.data);
+      canvas.width = f.width * SCALE;
+      canvas.height = f.height * SCALE;
+      ctx.fillStyle = "#3fb950";
+      let alive = 0;
+      for (let i = 0; i < f.cells.length; i++) {
+        if (f.cells[i] === "1") {
+          alive++;
+          ctx.fillRect((i % f.width) * SCALE, Math.floor(i / f.width) * SCALE, SCALE - 1, SCALE - 1);
+        }
+      }
+      document.getElementById("gen").textContent = f.gen;
+      document.getElementById("alive").textContent = alive;
+      document.getElementById("viewers").textContent = f.viewers;
+    };
+
+    document.getElementById("reset").onclick = () => fetch("/reset", { method: "POST" });
+  </script>
+</body>
+</html>
