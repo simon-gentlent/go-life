@@ -1,0 +1,15 @@
+FROM golang:1.22-alpine
+
+WORKDIR /usr/src/app
+
+COPY . .
+
+ENV PORT=8080
+ENV WIDTH=80
+ENV HEIGHT=50
+ENV TICK_MS=120
+ENV DENSITY_PERCENT=30
+
+RUN go build
+
+CMD ["./go-life"]
